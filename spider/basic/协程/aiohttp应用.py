@@ -39,7 +39,7 @@ if __name__ == '__main__':
     asyncio.run(main())
 
 """
-1.async异步函数要接受返回的成功数据需要用await挂载
+1.async异步函数要接收返回的成功数据需要用await挂载
 2.await 跟着的业务代码 （它们必须依赖 await 返回的结果才能继续）
 3.当进行I/O操作时，cpu是空闲的，如果要充分利用cpu的性能需要使用异步，具体时使用协程coroutine方式
 """

@@ -6,3 +6,13 @@
 
 # 忽略所有层级下的 .idea 文件夹（JetBrains/WebStorm/PyCharm 等配置）
 .idea/
+
+#忽略csv文件
+*.csv
+
+#忽略log文件
+*.log
+
+#忽略xlsx文件
+*.xlsx
+
