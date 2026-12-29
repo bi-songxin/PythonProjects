@@ -17,6 +17,7 @@ class Settings:
         self.ship_limit = 3
         self.ship_hit_pause = 500       # 飞船被撞后的暂停时间（毫秒）
         self.base_ship_speed = 8.4      # 基础飞船速度（原 7.0 提升 20%）
+        self.max_ship_speed = self.base_ship_speed * 4  # 飞船速度上限（400%）
         self.ship_zone_ratio = 0.2      # 飞船可活动的底部区域占屏幕高度的比例
 
         # 子弹设置

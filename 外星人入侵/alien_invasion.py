@@ -304,6 +304,8 @@ class AlienInvasion:
         """把奖励效果累加到飞船的升级项上，并在界面上给出提示"""
         if reward.kind == 'speed':
             self.settings.ship_speed *= 1 + reward.amount
+            self.settings.ship_speed = min(
+                self.settings.ship_speed, self.settings.max_ship_speed)
             msg = f"SPEED +{round(reward.amount * 100)}%"
         elif reward.kind == 'thick':
             self.settings.bullet_width_bonus += reward.amount
