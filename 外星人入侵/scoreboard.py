@@ -16,6 +16,12 @@ class Scoreboard:
         # 显示得分信息时使用的字体设置
         self.text_color = (30, 30, 30)
         self.font = pygame.font.SysFont(None, 48)
+        self.small_font = pygame.font.SysFont(None, 26)
+
+        # 拾取奖励时的提示文字
+        self.toast_image = None
+        self.toast_rect = None
+        self.toast_until = 0
 
         # 准备包含得分、最高分、等级和余下飞船的图像
         self.prep_images()
@@ -28,6 +34,58 @@ class Scoreboard:
         self.prep_high_score()
         self.prep_level()
         self.prep_ships()
+        self.prep_upgrades()
+        if self.toast_image is not None:
+            self._place_toast()
+
+    def prep_upgrades(self):
+        """准备升级状态（SPEED/BULLET/AMMO 三行竖排，屏幕最左侧、垂直居中）"""
+        speed_pct = round(
+            (self.settings.ship_speed / self.settings.base_ship_speed - 1)
+            * 100)
+        width_px = max(1, round(
+            self.settings.bullet_width *
+            (1 + self.settings.bullet_width_bonus)))
+        width_pct = round(self.settings.bullet_width_bonus * 100)
+        lines = [
+            f"SPEED +{speed_pct}%",
+            f"BULLET {width_px}px (+{width_pct}%)",
+            f"AMMO {self.settings.bullets_allowed}",
+        ]
+        # 每行独立渲染成图像，从下往上排：SPEED、BULLET、AMMO
+        self.upgrades_rows = []
+        line_images = [self.small_font.render(
+            line, True, self.text_color, self.settings.bg_color)
+            for line in lines]
+        total_h = sum(img.get_height() for img in line_images) + 8 * 2
+        top = self.screen_rect.centery - total_h // 2
+        for img in line_images:
+            rect = img.get_rect()
+            rect.left = 20
+            rect.top = top
+            self.upgrades_rows.append((img, rect))
+            top += rect.height + 8
+
+    def show_back_layer(self):
+        """绘制升级状态、得分、最高分和等级
+        （在飞船、子弹、外星人之前绘制，位于最底层，会被它们覆盖）"""
+        for image, rect in self.upgrades_rows:
+            self.screen.blit(image, rect)
+        self.screen.blit(self.score_image, self.score_rect)
+        self.screen.blit(self.high_score_image, self.high_score_rect)
+        self.screen.blit(self.level_image, self.level_rect)
+
+    def show_toast(self, msg, duration=1000):
+        """短暂显示一条提示（例如接到奖励后）"""
+        self.toast_image = self.font.render(
+            msg, True, (200, 60, 0), self.settings.bg_color)
+        self._place_toast()
+        self.toast_until = pygame.time.get_ticks() + duration
+
+    def _place_toast(self):
+        self.toast_rect = self.toast_image.get_rect()
+        self.toast_rect.centerx = self.screen_rect.centerx
+        self.toast_rect.top = 90
 
     def prep_score(self):
         """将得分渲染为图像"""
@@ -80,8 +138,10 @@ class Scoreboard:
             self.prep_high_score()
 
     def show_score(self):
-        """在屏幕上显示得分、等级和余下的飞船数"""
-        self.screen.blit(self.score_image, self.score_rect)
-        self.screen.blit(self.high_score_image, self.high_score_rect)
-        self.screen.blit(self.level_image, self.level_rect)
+        """在屏幕上显示余下的飞船数和拾取提示（位于顶层）"""
         self.ships.draw(self.screen)
+
+        # 拾取奖励后的短暂提示
+        if (self.toast_image is not None and
+                pygame.time.get_ticks() < self.toast_until):
+            self.screen.blit(self.toast_image, self.toast_rect)

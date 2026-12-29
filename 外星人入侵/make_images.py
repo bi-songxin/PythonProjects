@@ -56,10 +56,51 @@ def make_alien(size=(50, 40)):
     return image
 
 
+def make_alien_tough(size=(52, 46)):
+    """画一个厚血外星人：橙红色身体 + 头顶双角，血量更厚。
+
+    与绿色普通外星人保持一致的卡通风格，但配色和角让它一眼可区分。
+    """
+    width, height = size
+    image = pygame.Surface(size, pygame.SRCALPHA)
+    body = (220, 110, 60)     # 橙红
+    dark = (160, 70, 30)      # 深橙（角 / 阴影）
+    # 头顶两根小角
+    pygame.draw.polygon(image, dark,
+                        [(width * 0.3, height * 0.16),
+                         (width * 0.22, height * 0.0),
+                         (width * 0.42, height * 0.12)])
+    pygame.draw.polygon(image, dark,
+                        [(width * 0.7, height * 0.16),
+                         (width * 0.78, height * 0.0),
+                         (width * 0.58, height * 0.12)])
+    # 比普通外星人更壮实的椭圆身体
+    pygame.draw.ellipse(image, body, (0, height * 0.2, width, height * 0.72))
+    pygame.draw.circle(image, body, (width * 0.5, height * 0.3),
+                       width * 0.46)
+    # 眉心一道横记，表示精英
+    pygame.draw.rect(image, dark,
+                     (width * 0.3, height * 0.28, width * 0.4, height * 0.06),
+                     border_radius=2)
+    pygame.draw.circle(image, (255, 255, 255),
+                       (width * 0.34, height * 0.42), width * 0.12)
+    pygame.draw.circle(image, (255, 255, 255),
+                       (width * 0.66, height * 0.42), width * 0.12)
+    pygame.draw.circle(image, (20, 20, 20),
+                       (width * 0.34, height * 0.42), width * 0.06)
+    pygame.draw.circle(image, (20, 20, 20),
+                       (width * 0.66, height * 0.42), width * 0.06)
+    for x in (width * 0.3, width * 0.5, width * 0.7):
+        pygame.draw.line(image, dark, (x, height * 0.68),
+                         (x, height * 0.96), 3)
+    return image
+
+
 def main():
     IMAGE_DIR.mkdir(exist_ok=True)
     pygame.image.save(make_ship(), IMAGE_DIR / 'ship.bmp')
     pygame.image.save(make_alien(), IMAGE_DIR / 'alien.bmp')
+    pygame.image.save(make_alien_tough(), IMAGE_DIR / 'alien_tough.bmp')
     print(f'已生成图片: {IMAGE_DIR}')
 
 

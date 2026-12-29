@@ -6,18 +6,45 @@ from pygame.sprite import Sprite
 
 IMAGE_DIR = Path(__file__).parent / 'images'
 
+# 图片只从磁盘加载一次，之后复用
+_alien_image = None
+_alien_tough_image = None
+
+
+def _load_alien_image():
+    global _alien_image
+    if _alien_image is None:
+        _alien_image = pygame.image.load(IMAGE_DIR / 'alien.bmp')
+    return _alien_image
+
+
+def _load_alien_tough_image():
+    global _alien_tough_image
+    if _alien_tough_image is None:
+        _alien_tough_image = pygame.image.load(IMAGE_DIR / 'alien_tough.bmp')
+    return _alien_tough_image
+
 
 class Alien(Sprite):
-    """表示单个外星人的类：从屏幕顶部进入，一边下落一边左右漂移"""
+    """表示单个外星人的类：从屏幕顶部进入，一边下落一边左右漂移
 
-    def __init__(self, ai_game):
+    tough=True 时为厚血外星人：需要 2 次击中才能击毁，分值更高。
+    """
+
+    def __init__(self, ai_game, tough=False):
         """初始化外星人，并把它放在屏幕顶部上方的随机位置"""
         super().__init__()
         self.ai_game = ai_game
         self.settings = ai_game.settings
 
-        # 加载外星人图像并设置其 rect 属性
-        self.image = pygame.image.load(IMAGE_DIR / 'alien.bmp')
+        # 普通外星人 1 点血，厚血外星人 2 点血
+        self.tough = tough
+        self.max_hp = 2 if tough else 1
+        self.hp = self.max_hp
+
+        # 加载外星人图像并设置其 rect 属性（按种类选图片）
+        self.image = (_load_alien_tough_image() if tough
+                      else _load_alien_image())
         self.rect = self.image.get_rect()
 
         # 在屏幕宽度范围内随机选一个横坐标，从屏幕上方滑入

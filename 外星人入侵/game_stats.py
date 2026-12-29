@@ -24,9 +24,13 @@ class GameStats:
         """读取保存的最高分"""
         try:
             return int(HIGH_SCORE_FILE.read_text())
-        except (FileNotFoundError, ValueError):
+        except (OSError, ValueError):
+            # 文件不存在、无权限、编码错误或内容不是数字时都按 0 处理
             return 0
 
     def save_high_score(self):
         """保存最高分"""
-        HIGH_SCORE_FILE.write_text(str(self.high_score))
+        try:
+            HIGH_SCORE_FILE.write_text(str(self.high_score))
+        except OSError as err:
+            print(f"无法保存最高分: {err}")
